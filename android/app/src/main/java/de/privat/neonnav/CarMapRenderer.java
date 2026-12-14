@@ -140,6 +140,12 @@ class CarMapRenderer implements SurfaceCallback {
         public void ready() {
             CarBridge.MAIN.post(() -> {
                 ready = true;
+                // Stil vom Handy übernehmen
+                try {
+                    String t = new org.json.JSONObject(CarBridge.places(ctx)).optString("theme", "");
+                    if (!t.isEmpty() && web != null) web.evaluateJavascript(
+                        "window.carIn&&window.carIn(" + new org.json.JSONObject().put("type", "theme").put("name", t) + ")", null);
+                } catch (org.json.JSONException ignored) { }
                 while (!queue.isEmpty() && web != null) {
                     web.evaluateJavascript("window.carIn&&window.carIn(" + queue.poll() + ")", null);
                 }

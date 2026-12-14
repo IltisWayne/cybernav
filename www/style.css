@@ -1,6 +1,8 @@
 @font-face{font-family:Rajdhani;src:url(fonts/rajdhani-500.ttf);font-weight:500}
 @font-face{font-family:Rajdhani;src:url(fonts/rajdhani-700.ttf);font-weight:700}
 @font-face{font-family:TechMono;src:url(fonts/sharetechmono.ttf)}
+@font-face{font-family:Nunito;src:url(fonts/nunito-600.ttf);font-weight:600}
+@font-face{font-family:Nunito;src:url(fonts/nunito-800.ttf);font-weight:800}
 
 :root{
   --bg:#07040a; --panel:rgba(10,4,10,.86); --red:#ff2f5b; --red2:#8c1730;
@@ -164,3 +166,65 @@ body.car #radar{left:auto;right:calc(var(--ar) + 10px);bottom:calc(var(--ab) + 8
 #carIdle.nogps .bad{display:block;color:var(--yellow)}
 body.preview #side{bottom:calc(330px + var(--sb))}
 .mText{flex:1 1 0}
+
+/* ═════════════════ Stil „Aquarell“: Papier, Himmel, Wiesen ═════════════════ */
+body.theme-aquarell{
+  --bg:#f1e7cf; --panel:rgba(253,248,236,.94); --red:#d9573f; --red2:#c9b597;
+  --cyan:#3f86c9; --yellow:#4f8a3a; --ink:#4a3a2a; --dim:#8a7660;
+  font-family:Nunito,'Segoe UI',sans-serif; font-weight:600}
+body.theme-aquarell .cut,body.theme-aquarell .fab{clip-path:none}
+body.theme-aquarell #fx{opacity:.55;
+  background:radial-gradient(ellipse 38% 22% at 20% 30%,rgba(120,150,170,.16),transparent 70%),
+             radial-gradient(ellipse 30% 18% at 75% 65%,rgba(120,150,170,.13),transparent 70%);
+  background-size:200% 200%;animation:clouds 60s linear infinite}
+@keyframes clouds{from{background-position:0 0,0 0}to{background-position:100% 40%,-100% -30%}}
+body.theme-aquarell .panel{border:1.5px solid #d8c6a4;border-radius:18px;backdrop-filter:none;
+  box-shadow:0 6px 18px rgba(90,70,40,.18),inset 0 0 30px rgba(222,200,160,.25);
+  background-image:radial-gradient(rgba(140,110,70,.06) 1px,transparent 1px);background-size:5px 5px}
+body.theme-aquarell .panel::before{display:none}
+body.theme-aquarell .panel.show{animation:floatin .45s ease-out 1}
+@keyframes floatin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+body.theme-aquarell .brand,body.theme-aquarell .label,body.theme-aquarell .then,
+body.theme-aquarell .stats small,body.theme-aquarell #results li.head,body.theme-aquarell #speed small{
+  font-family:Nunito,sans-serif;font-weight:800;letter-spacing:.08em}
+body.theme-aquarell .brand b{color:var(--red);font-weight:800}
+body.theme-aquarell .dot{border-radius:50%;box-shadow:none}
+body.theme-aquarell .cartag{border-radius:8px;color:#fff}
+body.theme-aquarell #q{background:#fffdf6;border:1.5px solid #d8c6a4;border-radius:12px;color:var(--ink);font-family:Nunito,sans-serif}
+body.theme-aquarell #q:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(63,134,201,.18)}
+body.theme-aquarell #q::placeholder{text-transform:none;letter-spacing:0}
+body.theme-aquarell #results li{border-bottom-color:#eadcc0}
+body.theme-aquarell #results li:hover,body.theme-aquarell #results li:active{background:rgba(63,134,201,.1)}
+body.theme-aquarell .title,body.theme-aquarell .instr{color:var(--ink);text-transform:none;letter-spacing:0;font-weight:800}
+body.theme-aquarell .stats div{border-left:3px solid #e2cfa9;border-radius:2px}
+body.theme-aquarell .stats span,body.theme-aquarell .big{font-family:Nunito,sans-serif;font-weight:800;color:#2f6f9f;text-shadow:none}
+body.theme-aquarell .btn,body.theme-aquarell .chip{background:#fffdf6;border:1.5px solid #d8c6a4;border-radius:14px;
+  color:var(--ink);font-family:Nunito,sans-serif;font-weight:800;text-transform:none;letter-spacing:.02em}
+body.theme-aquarell .btn.primary{background:#5f9e46;border-color:#4f8a3a;color:#fff;box-shadow:0 3px 0 #3f6f2e}
+body.theme-aquarell .btn.danger{color:var(--red)}
+body.theme-aquarell .btn.small.on,body.theme-aquarell .fab.on{background:var(--cyan);border-color:var(--cyan);color:#fff}
+body.theme-aquarell .chip{color:#2f6f9f}
+body.theme-aquarell .chip.unset{color:var(--dim)}
+body.theme-aquarell #mIcon{background:#fffdf6;border:1.5px solid #d8c6a4;border-radius:14px}
+body.theme-aquarell #mIcon path,body.theme-aquarell #mIcon circle{stroke:#2f6f9f;stroke-linecap:round;stroke-linejoin:round;filter:none}
+body.theme-aquarell #mIcon .head{fill:#2f6f9f}
+body.theme-aquarell #mIcon .ghost{stroke:#d8c6a4}
+body.theme-aquarell #lanes{border-top-color:#eadcc0}
+body.theme-aquarell #lanes i{background:#fffdf6;border:1.5px solid #e2cfa9;border-radius:8px}
+body.theme-aquarell #lanes path{stroke:#cbb894;stroke-linecap:round}
+body.theme-aquarell #lanes i.ok{border-color:#5f9e46;box-shadow:none}
+body.theme-aquarell #lanes i.ok path{stroke:#4f8a3a}
+body.theme-aquarell .fab{background:rgba(253,248,236,.95);border:1.5px solid #d8c6a4;border-radius:50%;
+  color:var(--ink);font-family:Nunito,sans-serif;font-weight:800;box-shadow:0 4px 10px rgba(90,70,40,.2)}
+body.theme-aquarell #btnLocate{color:var(--cyan)}
+body.theme-aquarell #speed{clip-path:none;background:#fffdf6;border:3px solid var(--red);border-radius:50%;box-shadow:0 4px 10px rgba(90,70,40,.2)}
+body.theme-aquarell #speed span{font-family:Nunito,sans-serif;font-weight:800;color:var(--ink)}
+body.theme-aquarell #radar{border:2px solid #d8c6a4;box-shadow:0 4px 12px rgba(90,70,40,.22)}
+body.theme-aquarell #toast{background:#fffdf6;border:1.5px solid #d8c6a4;border-radius:14px;color:var(--ink);
+  font-family:Nunito,sans-serif;font-weight:800;letter-spacing:0;box-shadow:0 6px 16px rgba(90,70,40,.2)}
+body.theme-aquarell .me svg{filter:drop-shadow(0 3px 3px rgba(90,70,40,.35))}
+.house{display:block;width:44px;height:52px;transform:translateY(-50%);filter:drop-shadow(0 4px 3px rgba(90,70,40,.35))}
+body.theme-aquarell .maplibregl-ctrl-attrib{background:rgba(253,248,236,.8)!important;font-family:Nunito,sans-serif}
+body.theme-aquarell .maplibregl-ctrl-attrib a{color:#6a553f!important}
+body.car.theme-aquarell #fx{background:radial-gradient(ellipse at center,transparent 70%,rgba(90,70,40,.18) 100%);animation:none}
+@media (prefers-reduced-motion:reduce){body.theme-aquarell #fx,body.theme-aquarell .panel.show{animation:none}}

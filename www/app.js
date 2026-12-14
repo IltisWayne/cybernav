@@ -88,7 +88,9 @@ const NATIVE = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
 const plugin = (name) => (!CAR && NATIVE && Cap.registerPlugin ? Cap.registerPlugin(name) : null);
 const TTS = plugin('TextToSpeech');
 const CarLink = plugin('CarLink');
-function setMode(m) { document.body.className = (CAR ? 'car ' : '') + m; }
+let theme = THEMES[store.get('theme', 'neon')] ? store.get('theme', 'neon') : 'neon';
+let mode = '';
+function setMode(m) { mode = m; document.body.className = (CAR ? 'car ' : '') + 'theme-' + theme + (m ? ' ' + m : ''); }
 setMode('');
 
 // ───────────────────────── Sprachausgabe ─────────────────────────
@@ -159,7 +161,7 @@ function laneSVG(lane, modifier) {
 
 // ───────────────────────── Karte ─────────────────────────
 const map = new maplibregl.Map({
-  container: 'map', style: cyberStyle(),
+  container: 'map', style: THEMES[theme].style(),
   center: store.get('center', [10.0, 51.2]), zoom: store.get('zoom', CAR ? 14 : 5),
   pitch: CAR ? 45 : 0, attributionControl: false, maxPitch: 70, fadeDuration: 0
 });
@@ -168,25 +170,29 @@ map.on('error', (e) => { if (/tiles|fonts|Failed to fetch/i.test(String(e?.error
 
 const meEl = document.createElement('div');
 meEl.className = 'me';
-meEl.innerHTML = '<svg viewBox="0 0 40 40"><polygon points="20,3 34,35 20,27 6,35" fill="#000" stroke="#5ff6ff" stroke-width="3"/><polygon points="20,11 27,29 20,25 13,29" fill="#5ff6ff"/></svg>';
+meEl.innerHTML = THEMES[theme].me;
 const meMarker = new maplibregl.Marker({ element: meEl, rotationAlignment: 'map', pitchAlignment: 'map' });
-const goalEl = document.createElement('div'); goalEl.innerHTML = '<div class="goal"></div>';
+const goalEl = document.createElement('div'); goalEl.innerHTML = THEMES[theme].goal;
 const goalMarker = new maplibregl.Marker({ element: goalEl });
 
-map.on('load', () => {
+// Routenlinie: wird nach jedem Stilwechsel neu angelegt
+function addRouteLayers() {
+  if (map.getSource('route')) return;
+  const R2 = THEMES[theme].route;
   map.addSource('route', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'route-glow', type: 'line', source: 'route',
     layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': '#f7e600', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 10, 18, 34], 'line-blur': 10, 'line-opacity': 0.45 } });
+    paint: { 'line-color': R2.glow, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 9, 18, 30], 'line-blur': R2.glowBlur, 'line-opacity': R2.glowOpacity } });
   map.addLayer({ id: 'route-core', type: 'line', source: 'route',
     layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': '#f7e600', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3, 18, 11] } });
+    paint: { 'line-color': R2.core, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3, 18, 11] } });
   map.addLayer({ id: 'route-flow', type: 'line', source: 'route',
     layout: { 'line-cap': 'butt', 'line-join': 'round' },
-    paint: { 'line-color': '#000', 'line-opacity': 0.55, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 18, 3], 'line-dasharray': [0, 4, 3] } });
+    paint: { 'line-color': R2.flow, 'line-opacity': R2.flowOpacity, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 18, 3], 'line-dasharray': [0, 4, 3] } });
   if (state.route) setRouteLine(state.route.geometry);
-  animateFlow();
-});
+}
+map.on('style.load', addRouteLayers);
+map.on('load', () => { addRouteLayers(); animateFlow(); });
 function setRouteLine(geometry) {
   map.getSource('route')?.setData(geometry ? { type: 'Feature', geometry, properties: {} } : { type: 'FeatureCollection', features: [] });
 }
@@ -211,7 +217,23 @@ const state = {
   area: { l: 0, t: 0, r: 0, b: 0 }
 };
 let fix = null; // letzte ausgewertete Position auf der Route
+
+// ───────────────────────── Stil umschalten ─────────────────────────
+function setTheme(name, fromCar) {
+  if (!THEMES[name] || name === theme) return;
+  theme = name; store.set('theme', name);
+  setMode(mode);
+  meEl.innerHTML = THEMES[name].me;
+  goalEl.innerHTML = THEMES[name].goal;
+  $('btnTheme').textContent = THEMES[name].label;
+  map.setStyle(THEMES[name].style(), { diff: false });
+  if (!CAR) {
+    syncPlaces();
+    if (carOn && !fromCar) CarLink.send({ json: JSON.stringify({ type: 'theme', name }) }).catch(() => {});
+  }
+}
 $('btnProfile').textContent = PROFILES[state.profile].label;
+$('btnTheme').textContent = THEMES[theme].label;
 
 // ───────────────────────── Position ─────────────────────────
 let lastFix = null;
@@ -326,15 +348,16 @@ function drawRadar(now) {
   c.clearRect(0, 0, S, S);
   c.save();
   c.beginPath(); c.arc(r, r, r - 1, 0, Math.PI * 2); c.clip();
-  c.fillStyle = 'rgba(4,10,14,.85)'; c.fillRect(0, 0, S, S);
-  c.strokeStyle = 'rgba(95,246,255,.25)'; c.lineWidth = 1;
+  const T = THEMES[theme].radar;
+  c.fillStyle = T.bg; c.fillRect(0, 0, S, S);
+  c.strokeStyle = T.grid; c.lineWidth = 1;
   [0.33, 0.66].forEach((f) => { c.beginPath(); c.arc(r, r, r * f, 0, Math.PI * 2); c.stroke(); });
   c.beginPath(); c.moveTo(r, 0); c.lineTo(r, S); c.moveTo(0, r); c.lineTo(S, r); c.stroke();
   // Abtaststrahl
   const sweep = (now / 1000 * 1.4) % (Math.PI * 2);
-  const g = c.createConicGradient ? c.createConicGradient(sweep - 0.9, r, r) : null;
+  const g = T.sweep && c.createConicGradient ? c.createConicGradient(sweep - 0.9, r, r) : null;
   if (g) {
-    g.addColorStop(0, 'rgba(95,246,255,0)'); g.addColorStop(0.14, 'rgba(95,246,255,.28)'); g.addColorStop(0.145, 'rgba(95,246,255,0)');
+    g.addColorStop(0, `rgba(${T.sweep},0)`); g.addColorStop(0.14, `rgba(${T.sweep},.28)`); g.addColorStop(0.145, `rgba(${T.sweep},0)`);
     c.fillStyle = g; c.fillRect(0, 0, S, S);
   }
   // Route relativ zur Fahrtrichtung
@@ -345,27 +368,32 @@ function drawRadar(now) {
   };
   const rt = state.route;
   if (rt) {
-    c.strokeStyle = '#f7e600'; c.lineWidth = 2.5; c.shadowColor = '#f7e600'; c.shadowBlur = 6;
+    c.strokeStyle = T.route; c.lineWidth = 2.5; c.shadowColor = T.route; c.shadowBlur = T.glow ? 6 : 0;
     c.beginPath();
     const from = Math.max(0, state.idx - 20), to = Math.min(rt.coords.length, state.idx + 600);
     for (let i = from; i < to; i++) { const [x, y] = toXY(rt.coords[i]); i === from ? c.moveTo(x, y) : c.lineTo(x, y); }
     c.stroke(); c.shadowBlur = 0;
     if (state.dest) {
       const [x, y] = toXY(state.dest);
-      if (Math.hypot(x - r, y - r) < r) { c.fillStyle = '#ff2f5b'; c.fillRect(x - 4, y - 4, 8, 8); }
+      if (Math.hypot(x - r, y - r) < r) { c.fillStyle = T.dest; c.fillRect(x - 4, y - 4, 8, 8); }
     }
   }
+  if (T.compass) { // Kompass: Norden dreht mit der Karte
+    const nx = r - Math.sin(br) * (r - 12), ny = r - Math.cos(br) * (r - 12);
+    c.fillStyle = '#d9573f'; c.font = '800 13px Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('N', nx, ny);
+  }
   c.restore();
-  c.fillStyle = '#5ff6ff';
+  c.fillStyle = T.me;
   c.beginPath(); c.moveTo(r, r - 7); c.lineTo(r + 5, r + 6); c.lineTo(r, r + 3); c.lineTo(r - 5, r + 6); c.closePath(); c.fill();
-  c.strokeStyle = 'rgba(255,47,91,.8)'; c.lineWidth = 1.5;
+  c.strokeStyle = T.ring; c.lineWidth = 1.5;
   c.beginPath(); c.arc(r, r, r - 1, 0, Math.PI * 2); c.stroke();
 }
 
 // ───────────────────────── Orte: Zuhause, Arbeit, letzte Ziele ─────────────────────────
 let places = store.get('places', {});
 function syncPlaces() {
-  if (CarLink) CarLink.setPlaces({ json: JSON.stringify({ home: places.home || null, work: places.work || null, recent: store.get('recent', []), profile: state.profile }) }).catch(() => {});
+  if (CarLink) CarLink.setPlaces({ json: JSON.stringify({ home: places.home || null, work: places.work || null, recent: store.get('recent', []), profile: state.profile, theme }) }).catch(() => {});
 }
 function updChips() {
   $('goHome').classList.toggle('unset', !places.home);
@@ -634,6 +662,7 @@ let carOn = false;
 function setCarOn(on) {
   if (on === carOn) return;
   carOn = on;
+  if (on) CarLink.send({ json: JSON.stringify({ type: 'theme', name: theme }) }).catch(() => {});
   $('btnStart').textContent = on ? 'Im Auto starten' : 'Navigation starten';
   $('carDot').classList.toggle('hidden', !on);
   toast(on ? 'Auto-Display verbunden' : 'Auto-Display getrennt');
@@ -694,6 +723,7 @@ window.carIn = (m) => {
       break;
     }
     case 'nogps': $('carIdle').classList.add('nogps'); break;
+    case 'theme': setTheme(m.name, true); break;
   }
 };
 
@@ -734,6 +764,7 @@ if (!CAR) {
   $('saveHome').addEventListener('click', () => savePlace('home'));
   $('saveWork').addEventListener('click', () => savePlace('work'));
   $('btnSim').addEventListener('click', () => setSim((state.sim + 1) % 3));
+  $('btnTheme').addEventListener('click', () => setTheme(theme === 'neon' ? 'aquarell' : 'neon'));
   $('btnLocate').addEventListener('click', () => {
     if (!state.pos) { toast('Warte auf GPS-Position …'); return; }
     if (state.nav) { state.follow = true; state.zoomOffset = 0; }
