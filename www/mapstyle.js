@@ -203,14 +203,12 @@ const THEMES = {
     label: 'NEON', style: cyberStyle,
     route: { glow: '#f7e600', core: '#f7e600', flow: '#000', flowOpacity: 0.55, glowBlur: 10, glowOpacity: 0.45 },
     me: '<svg viewBox="0 0 40 40"><polygon points="20,3 34,35 20,27 6,35" fill="#000" stroke="#5ff6ff" stroke-width="3"/><polygon points="20,11 27,29 20,25 13,29" fill="#5ff6ff"/></svg>',
-    goal: '<div class="goal"></div>',
-    radar: { bg: 'rgba(4,10,14,.85)', grid: 'rgba(95,246,255,.25)', sweep: '95,246,255', route: '#f7e600', dest: '#ff2f5b', me: '#5ff6ff', ring: 'rgba(255,47,91,.8)', glow: true }
+    goal: '<div class="goal"></div>'
   },
   aquarell: {
     label: 'AQUA', style: aquarellStyle,
     route: { glow: '#ffffff', core: '#3f86c9', flow: '#ffffff', flowOpacity: 0.7, glowBlur: 3, glowOpacity: 0.95 },
     me: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#fffaf0" stroke="#6a553f" stroke-width="1.5"/><path d="M20 7 L29 28 L20 23 L11 28 Z" fill="#e0664f" stroke="#8a3a2a" stroke-width="1.2" stroke-linejoin="round"/></svg>',
-    goal: '<svg class="house" viewBox="0 0 48 56"><path d="M24 54 C 14 40 6 33 6 22 A18 18 0 0 1 42 22 C 42 33 34 40 24 54 Z" fill="#fffaf0" stroke="#6a553f" stroke-width="2"/><path d="M13 24 L24 13 L35 24 Z" fill="#d9573f" stroke="#8a3a2a" stroke-width="1.5" stroke-linejoin="round"/><rect x="16" y="24" width="16" height="10" fill="#f3e2bf" stroke="#6a553f" stroke-width="1.5"/><rect x="22" y="27" width="4" height="7" fill="#7a5a3c"/></svg>',
-    radar: { bg: 'rgba(251,246,234,.95)', grid: 'rgba(106,85,63,.25)', sweep: null, route: '#3f86c9', dest: '#d9573f', me: '#d9573f', ring: 'rgba(106,85,63,.7)', glow: false, compass: true }
+    goal: '<svg class="house" viewBox="0 0 48 56"><path d="M24 54 C 14 40 6 33 6 22 A18 18 0 0 1 42 22 C 42 33 34 40 24 54 Z" fill="#fffaf0" stroke="#6a553f" stroke-width="2"/><path d="M13 24 L24 13 L35 24 Z" fill="#d9573f" stroke="#8a3a2a" stroke-width="1.5" stroke-linejoin="round"/><rect x="16" y="24" width="16" height="10" fill="#f3e2bf" stroke="#6a553f" stroke-width="1.5"/><rect x="22" y="27" width="4" height="7" fill="#7a5a3c"/></svg>'
   }
 };

@@ -333,62 +333,8 @@ function frame(now) {
     cam.zoom += (zt - cam.zoom) * (1 - Math.exp(-dtf / 1.2));
     map.jumpTo({ center: cam.p, bearing: cam.brg, zoom: cam.zoom, pitch: CAR ? 50 : 58, padding: camPadding() });
   }
-  if (state.nav && ++cam.n % 3 === 0) drawRadar(now);
 }
 requestAnimationFrame(frame);
-
-// ───────────────────────── Radar-Minimap ─────────────────────────
-const radar = $('radar'), rctx = radar.getContext('2d');
-function drawRadar(now) {
-  if (radar.offsetParent === null || !cam.p) return;
-  const dpr = devicePixelRatio || 1, S = radar.clientWidth;
-  if (radar.width !== Math.round(S * dpr)) { radar.width = radar.height = Math.round(S * dpr); }
-  const c = rctx, r = S / 2, RANGE = state.speed > 20 ? 1500 : 700;
-  c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  c.clearRect(0, 0, S, S);
-  c.save();
-  c.beginPath(); c.arc(r, r, r - 1, 0, Math.PI * 2); c.clip();
-  const T = THEMES[theme].radar;
-  c.fillStyle = T.bg; c.fillRect(0, 0, S, S);
-  c.strokeStyle = T.grid; c.lineWidth = 1;
-  [0.33, 0.66].forEach((f) => { c.beginPath(); c.arc(r, r, r * f, 0, Math.PI * 2); c.stroke(); });
-  c.beginPath(); c.moveTo(r, 0); c.lineTo(r, S); c.moveTo(0, r); c.lineTo(S, r); c.stroke();
-  // Abtaststrahl
-  const sweep = (now / 1000 * 1.4) % (Math.PI * 2);
-  const g = T.sweep && c.createConicGradient ? c.createConicGradient(sweep - 0.9, r, r) : null;
-  if (g) {
-    g.addColorStop(0, `rgba(${T.sweep},0)`); g.addColorStop(0.14, `rgba(${T.sweep},.28)`); g.addColorStop(0.145, `rgba(${T.sweep},0)`);
-    c.fillStyle = g; c.fillRect(0, 0, S, S);
-  }
-  // Route relativ zur Fahrtrichtung
-  const p0 = cam.p, k = Math.cos(rad(p0[1])), br = rad(cam.brg), sc = r / RANGE;
-  const toXY = (q) => {
-    const x = (q[0] - p0[0]) * 111320 * k, y = (q[1] - p0[1]) * 110540;
-    return [r + (x * Math.cos(br) - y * Math.sin(br)) * sc, r - (x * Math.sin(br) + y * Math.cos(br)) * sc];
-  };
-  const rt = state.route;
-  if (rt) {
-    c.strokeStyle = T.route; c.lineWidth = 2.5; c.shadowColor = T.route; c.shadowBlur = T.glow ? 6 : 0;
-    c.beginPath();
-    const from = Math.max(0, state.idx - 20), to = Math.min(rt.coords.length, state.idx + 600);
-    for (let i = from; i < to; i++) { const [x, y] = toXY(rt.coords[i]); i === from ? c.moveTo(x, y) : c.lineTo(x, y); }
-    c.stroke(); c.shadowBlur = 0;
-    if (state.dest) {
-      const [x, y] = toXY(state.dest);
-      if (Math.hypot(x - r, y - r) < r) { c.fillStyle = T.dest; c.fillRect(x - 4, y - 4, 8, 8); }
-    }
-  }
-  if (T.compass) { // Kompass: Norden dreht mit der Karte
-    const nx = r - Math.sin(br) * (r - 12), ny = r - Math.cos(br) * (r - 12);
-    c.fillStyle = '#d9573f'; c.font = '800 13px Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('N', nx, ny);
-  }
-  c.restore();
-  c.fillStyle = T.me;
-  c.beginPath(); c.moveTo(r, r - 7); c.lineTo(r + 5, r + 6); c.lineTo(r, r + 3); c.lineTo(r - 5, r + 6); c.closePath(); c.fill();
-  c.strokeStyle = T.ring; c.lineWidth = 1.5;
-  c.beginPath(); c.arc(r, r, r - 1, 0, Math.PI * 2); c.stroke();
-}
 
 // ───────────────────────── Orte: Zuhause, Arbeit, letzte Ziele ─────────────────────────
 let places = store.get('places', {});
@@ -522,7 +468,7 @@ function startNav() {
   state.nav = true; state.follow = true; state.zoomOffset = 0;
   setMode('nav');
   show('preview', false); show('top', false); show('carIdle', false);
-  show('maneuver', true); show('navbar', true); show('speed', true); show('radar', true);
+  show('maneuver', true); show('navbar', true); show('speed', true);
   if (!CAR) { $('btnMute').classList.remove('hidden'); $('btnSim').classList.remove('hidden'); keepAwake(true); }
   cam.hold = performance.now() + 900;
   map.easeTo({ center: state.pos, bearing: state.heading, pitch: CAR ? 50 : 58, zoom: zoomFor((state.speed || 0) * 3.6), padding: camPadding(), duration: 850 });
@@ -537,7 +483,7 @@ function stopNav() {
   setRouteLine(null);
   goalMarker.remove();
   setMode('');
-  ['maneuver', 'navbar', 'speed', 'preview', 'carbar', 'radar'].forEach((id) => show(id, false));
+  ['maneuver', 'navbar', 'speed', 'preview', 'carbar'].forEach((id) => show(id, false));
   if (CAR) show('carIdle', true);
   else {
     show('top', true);

@@ -140,8 +140,6 @@ body.nav #side{bottom:calc(122px + var(--sb))}
 #lanes i.ok path{stroke:var(--yellow)}
 
 /* Radar */
-#radar{position:absolute;z-index:10;left:12px;bottom:calc(204px + var(--sb));width:118px;height:118px;border-radius:50%;
-  box-shadow:0 0 16px rgba(95,246,255,.25)}
 
 #carbar{left:10px;right:10px;bottom:calc(10px + var(--sb));padding:14px}
 body.carnav #side{display:none}
@@ -159,7 +157,6 @@ body.car #navbar{left:calc(var(--al) + 8px);right:auto;bottom:calc(var(--ab) + 8
 body.car #navbar .stats span{font-size:18px}
 body.car #speed{left:auto;right:calc(var(--ar) + 10px);bottom:calc(var(--ab) + 10px);width:60px;height:60px}
 body.car #speed span{font-size:22px}
-body.car #radar{left:auto;right:calc(var(--ar) + 10px);bottom:calc(var(--ab) + 80px);width:96px;height:96px}
 #carIdle{left:calc(var(--al) + 8px);top:calc(var(--at) + 8px);max-width:min(52vw,420px);padding:10px 12px}
 #carIdle .msg{font-size:16px;color:var(--ink);margin-top:4px}
 #carIdle .bad,#carIdle.nogps .ok{display:none}
@@ -219,7 +216,6 @@ body.theme-aquarell .fab{background:rgba(253,248,236,.95);border:1.5px solid #d8
 body.theme-aquarell #btnLocate{color:var(--cyan)}
 body.theme-aquarell #speed{clip-path:none;background:#fffdf6;border:3px solid var(--red);border-radius:50%;box-shadow:0 4px 10px rgba(90,70,40,.2)}
 body.theme-aquarell #speed span{font-family:Nunito,sans-serif;font-weight:800;color:var(--ink)}
-body.theme-aquarell #radar{border:2px solid #d8c6a4;box-shadow:0 4px 12px rgba(90,70,40,.22)}
 body.theme-aquarell #toast{background:#fffdf6;border:1.5px solid #d8c6a4;border-radius:14px;color:var(--ink);
   font-family:Nunito,sans-serif;font-weight:800;letter-spacing:0;box-shadow:0 6px 16px rgba(90,70,40,.2)}
 body.theme-aquarell .me svg{filter:drop-shadow(0 3px 3px rgba(90,70,40,.35))}
