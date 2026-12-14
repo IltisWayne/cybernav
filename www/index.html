@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07040a">
+<title>NeonNav</title>
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="map"></div>
+<div id="fx"></div>
+
+<!-- Suche / Kopfleiste -->
+<header id="top" class="panel cut">
+  <div class="brand"><span class="dot"></span>NEON<b>NAV</b><span id="carDot" class="cartag hidden">AUTO-DISPLAY</span></div>
+  <form id="searchForm" autocomplete="off">
+    <input id="q" type="search" placeholder="Ziel suchen …" enterkeyhint="search">
+  </form>
+  <div class="chips"><button id="goHome" class="chip" type="button">Zuhause</button><button id="goWork" class="chip" type="button">Arbeit</button></div>
+  <ul id="results"></ul>
+</header>
+
+<!-- Routenvorschau -->
+<section id="preview" class="panel cut hidden">
+  <div class="label">Ziel</div>
+  <div id="destName" class="title">–</div>
+  <div class="stats">
+    <div><span id="pvTime">–</span><small>Fahrzeit</small></div>
+    <div><span id="pvDist">–</span><small>Strecke</small></div>
+    <div><span id="pvEta">–</span><small>Ankunft</small></div>
+  </div>
+  <div class="row save">
+    <button id="saveHome" class="btn small" type="button">Als Zuhause</button>
+    <button id="saveWork" class="btn small" type="button">Als Arbeit</button>
+  </div>
+  <div class="row">
+    <button id="btnStart" class="btn primary">Navigation starten</button>
+    <button id="btnCancel" class="btn">Abbrechen</button>
+  </div>
+</section>
+
+<!-- Navigation: Manöver oben -->
+<section id="maneuver" class="panel cut hidden">
+  <svg id="mIcon" viewBox="0 0 100 100"></svg>
+  <div class="mText">
+    <div id="mDist" class="big">–</div>
+    <div id="mInstr" class="instr">–</div>
+    <div id="mThen" class="then"></div>
+  </div>
+  <div id="lanes" class="hidden"></div>
+</section>
+
+<!-- Navigation: Status unten -->
+<section id="navbar" class="panel cut hidden">
+  <div class="stats">
+    <div><span id="nEta">–</span><small>Ankunft</small></div>
+    <div><span id="nTime">–</span><small>Restzeit</small></div>
+    <div><span id="nDist">–</span><small>Rest</small></div>
+  </div>
+  <button id="btnStop" class="btn danger">Beenden</button>
+</section>
+
+<section id="carbar" class="panel cut hidden">
+  <div class="label">Auto-Display</div>
+  <div class="title">Navigation läuft im Auto</div>
+  <div id="carDest" class="sub">–</div>
+  <div class="row"><button id="btnCarStop" class="btn danger wide">Navigation beenden</button></div>
+</section>
+
+<div id="carIdle" class="panel cut hidden">
+  <div class="label">NeonNav bereit</div>
+  <div class="msg ok">Ziel am Handy wählen oder über die Knöpfe Zuhause, Arbeit oder Ziele starten</div>
+  <div class="msg bad">Standort fehlt: App einmal am Handy öffnen und den Standortzugriff erlauben</div>
+</div>
+
+<canvas id="radar" class="hidden" width="120" height="120"></canvas>
+
+<div id="speed" class="hidden"><span id="spd">0</span><small>km/h</small></div>
+
+<!-- Seitenknöpfe -->
+<nav id="side">
+  <button id="btnProfile" class="fab" title="Fortbewegung">AUTO</button>
+  <button id="btnLocate" class="fab" title="Auf Position zentrieren">◎</button>
+  <button id="btnMute" class="fab hidden" title="Sprachansagen">TON</button>
+  <button id="btnSim" class="fab hidden" title="Fahrt simulieren">SIM</button>
+</nav>
+
+<div id="toast" class="hidden"></div>
+
+<script src="lib/maplibre-gl.js"></script>
+<script src="mapstyle.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

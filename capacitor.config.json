@@ -1,0 +1,6 @@
+{
+  "appId": "de.privat.neonnav",
+  "appName": "NeonNav",
+  "webDir": "www",
+  "android": { "backgroundColor": "#07040a" }
+}
