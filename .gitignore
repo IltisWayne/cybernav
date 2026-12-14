@@ -10,3 +10,8 @@ android/app/src/main/assets/capacitor.plugins.json
 *.apk
 .idea/
 *.zip
+android/keystore.properties
+*.jks
+*.keystore
+*.aab
+release/
